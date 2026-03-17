@@ -1,4 +1,7 @@
+"use client"
+
 import { Car } from "@/lib/cars-data"
+import { useLanguage } from "@/lib/language-context"
 import { Car as CarIcon, Leaf, TrendingDown, Zap, LayoutGrid } from "lucide-react"
 
 interface StatsBarProps {
@@ -6,6 +9,7 @@ interface StatsBarProps {
 }
 
 export function StatsBar({ cars }: StatsBarProps) {
+  const { t } = useLanguage()
   const totalCars = cars.length
   const electricCount = cars.filter((c) => c.fuel === "Electrique").length
   const avgCo2 = Math.round(cars.reduce((sum, c) => sum + c.co2, 0) / totalCars)
@@ -15,27 +19,27 @@ export function StatsBar({ cars }: StatsBarProps) {
   const stats = [
     {
       icon: CarIcon,
-      label: "Vehicules",
+      label: t("vehiclesLabel"),
       value: totalCars.toString(),
     },
     {
       icon: LayoutGrid,
-      label: "Categories",
+      label: t("categoriesLabel"),
       value: categoryCount.toString(),
     },
     {
       icon: Zap,
-      label: "Electriques",
+      label: t("electric"),
       value: electricCount.toString(),
     },
     {
       icon: TrendingDown,
-      label: "CO2 moyen",
+      label: t("avgCo2"),
       value: `${avgCo2} g/km`,
     },
     {
       icon: Leaf,
-      label: "Classe A-B",
+      label: t("classAB"),
       value: greenCount.toString(),
     },
   ]

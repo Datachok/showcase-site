@@ -9,6 +9,7 @@ import {
   vehicleCategoryConfig,
   allCategories,
 } from "@/lib/cars-data"
+import { useLanguage } from "@/lib/language-context"
 import {
   Search,
   SlidersHorizontal,
@@ -60,6 +61,7 @@ export function FilterSidebar({
   mobileOpen,
   onMobileClose,
 }: FilterSidebarProps) {
+  const { t } = useLanguage()
   const activeFilterCount =
     selectedGrades.length + selectedFuels.length + selectedCategories.length + selectedLocations.length
 
@@ -101,7 +103,7 @@ export function FilterSidebar({
           <div className="flex items-center gap-2">
             <Filter className="h-4 w-4 text-primary" />
             <span className="text-sm font-bold text-card-foreground uppercase tracking-wider">
-              Filtres
+              {t("filters")}
             </span>
             {activeFilterCount > 0 && (
               <span className="flex h-5 w-5 items-center justify-center rounded-full bg-primary text-[10px] font-bold text-primary-foreground">
@@ -112,7 +114,7 @@ export function FilterSidebar({
           <button
             onClick={onMobileClose}
             className="flex h-8 w-8 items-center justify-center rounded-lg text-muted-foreground transition-colors hover:bg-muted hover:text-foreground lg:hidden"
-            aria-label="Fermer les filtres"
+            aria-label={t("close")}
           >
             <X className="h-4 w-4" />
           </button>
@@ -127,14 +129,14 @@ export function FilterSidebar({
                 htmlFor="search-input"
                 className="text-[11px] font-semibold text-muted-foreground uppercase tracking-wider"
               >
-                Recherche
+                {t("search")}
               </label>
               <div className="relative">
                 <Search className="absolute left-3 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-muted-foreground" />
                 <input
                   id="search-input"
                   type="text"
-                  placeholder="Marque, modele, ville..."
+                  placeholder={t("searchPlaceholder")}
                   value={searchQuery}
                   onChange={(e) => onSearchChange(e.target.value)}
                   className="w-full rounded-lg border border-input bg-background py-2 pl-9 pr-3 text-sm text-foreground placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-primary/30 focus:border-primary transition-colors"
@@ -149,12 +151,12 @@ export function FilterSidebar({
             <div className="flex flex-col gap-3">
               <div className="flex items-center gap-1.5 text-[11px] font-semibold text-muted-foreground uppercase tracking-wider">
                 <Car className="h-3 w-3" />
-                Type de vehicule
+                {t("vehicleType")}
               </div>
               <div className="flex flex-col gap-1.5">
                 {allCategories.map((category) => {
                   const isSelected = selectedCategories.includes(category)
-                  const config = vehicleCategoryConfig[category]
+                  const translatedLabel = t(category as keyof typeof import("@/lib/translations").translations.fr)
                   return (
                     <button
                       key={category}
@@ -164,10 +166,10 @@ export function FilterSidebar({
                           ? "bg-primary text-primary-foreground shadow-sm"
                           : "text-muted-foreground hover:bg-muted hover:text-foreground"
                       }`}
-                      aria-label={`Filtrer par ${config.label}`}
+                      aria-label={translatedLabel}
                       aria-pressed={isSelected}
                     >
-                      <span className="flex-1 text-left">{config.label}</span>
+                      <span className="flex-1 text-left">{translatedLabel}</span>
                       {isSelected && (
                         <X className="h-3 w-3 opacity-70" />
                       )}
@@ -184,7 +186,7 @@ export function FilterSidebar({
             <div className="flex flex-col gap-3">
               <div className="flex items-center gap-1.5 text-[11px] font-semibold text-muted-foreground uppercase tracking-wider">
                 <SlidersHorizontal className="h-3 w-3" />
-                Etiquette carbone
+                {t("carbonLabel")}
               </div>
               <div className="flex flex-col gap-1">
                 {allGrades.map((grade) => {
@@ -215,7 +217,7 @@ export function FilterSidebar({
                         <span
                           className={`text-xs font-medium ${isSelected ? "text-foreground" : "text-muted-foreground"}`}
                         >
-                          Classe {grade}
+                          {t("classLabel")} {grade}
                         </span>
                         <span className="text-[10px] text-muted-foreground">
                           {config.range}
@@ -240,11 +242,12 @@ export function FilterSidebar({
             <div className="flex flex-col gap-3">
               <div className="flex items-center gap-1.5 text-[11px] font-semibold text-muted-foreground uppercase tracking-wider">
                 <ZapIcon className="h-3 w-3" />
-                Carburant
+                {t("fuel")}
               </div>
               <div className="flex flex-col gap-1.5">
                 {allFuels.map((fuel) => {
                   const isSelected = selectedFuels.includes(fuel)
+                  const translatedFuel = t(fuel as keyof typeof import("@/lib/translations").translations.fr)
                   return (
                     <button
                       key={fuel}
@@ -254,13 +257,13 @@ export function FilterSidebar({
                           ? "bg-primary text-primary-foreground shadow-sm"
                           : "text-muted-foreground hover:bg-muted hover:text-foreground"
                       }`}
-                      aria-label={`Filtrer par ${fuel}`}
+                      aria-label={translatedFuel}
                       aria-pressed={isSelected}
                     >
                       {fuel === "Electrique" && (
                         <ZapIcon className="h-3 w-3 shrink-0" />
                       )}
-                      <span className="flex-1 text-left">{fuel}</span>
+                      <span className="flex-1 text-left">{translatedFuel}</span>
                       {isSelected && (
                         <X className="h-3 w-3 opacity-70" />
                       )}
@@ -277,13 +280,13 @@ export function FilterSidebar({
             <div className="flex flex-col gap-3">
               <div className="flex items-center gap-1.5 text-[11px] font-semibold text-muted-foreground uppercase tracking-wider">
                 <MapPin className="h-3 w-3" />
-                Localisation
+                {t("location")}
               </div>
               <div className="relative">
                 <MapPin className="absolute left-2.5 top-1/2 h-3 w-3 -translate-y-1/2 text-muted-foreground" />
                 <input
                   type="text"
-                  placeholder="Rechercher une ville..."
+                  placeholder={t("searchCity")}
                   value={locationSearch}
                   onChange={(e) => setLocationSearch(e.target.value)}
                   className="w-full rounded-lg border border-input bg-background py-1.5 pl-8 pr-8 text-xs text-foreground placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-primary/30 focus:border-primary transition-colors"
@@ -302,7 +305,7 @@ export function FilterSidebar({
               <div className="flex max-h-52 flex-col gap-1.5 overflow-y-auto pr-1">
                 {filteredLocations.length === 0 ? (
                   <p className="px-3 py-2 text-xs text-muted-foreground text-center">
-                    Aucune ville trouvee
+                    {t("noCityFound")}
                   </p>
                 ) : null}
                 {filteredLocations.map(([location, count]) => {
@@ -343,7 +346,7 @@ export function FilterSidebar({
             <div className="flex flex-col gap-3">
               <div className="flex items-center gap-1.5 text-[11px] font-semibold text-muted-foreground uppercase tracking-wider">
                 <ArrowUpDown className="h-3 w-3" />
-                Tri CO2
+                {t("co2Sort")}
               </div>
               <div className="flex flex-col gap-1.5">
                 <button
@@ -354,7 +357,7 @@ export function FilterSidebar({
                       : "text-muted-foreground hover:bg-muted hover:text-foreground"
                   }`}
                 >
-                  <span className="flex-1 text-left">Moins polluant d{"'"}abord</span>
+                  <span className="flex-1 text-left">{t("leastPolluting")}</span>
                 </button>
                 <button
                   onClick={() => onSortOrderChange("desc")}
@@ -364,7 +367,7 @@ export function FilterSidebar({
                       : "text-muted-foreground hover:bg-muted hover:text-foreground"
                   }`}
                 >
-                  <span className="flex-1 text-left">Plus polluant d{"'"}abord</span>
+                  <span className="flex-1 text-left">{t("mostPolluting")}</span>
                 </button>
               </div>
             </div>
@@ -374,7 +377,7 @@ export function FilterSidebar({
         {/* Sidebar footer */}
         <div className="border-t border-border px-5 py-3">
           <p className="text-center text-xs text-muted-foreground">
-            <span className="font-semibold text-foreground">{totalResults}</span> vehicule{totalResults !== 1 ? "s" : ""} trouves
+            <span className="font-semibold text-foreground">{totalResults}</span> {totalResults !== 1 ? t("vehiclesPlural") : t("vehicles")} {t("found")}
           </p>
         </div>
       </aside>

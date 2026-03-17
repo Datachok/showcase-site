@@ -11,9 +11,12 @@ import {
 import { CarCard } from "@/components/car-card"
 import { FilterSidebar } from "@/components/filter-sidebar"
 import { StatsBar } from "@/components/stats-bar"
+import { LanguageSwitcher } from "@/components/language-switcher"
+import { useLanguage } from "@/lib/language-context"
 import { Leaf, LayoutGrid, List, SlidersHorizontal } from "lucide-react"
 
 export function CarListing() {
+  const { t, language } = useLanguage()
   const [searchQuery, setSearchQuery] = useState("")
   const [selectedGrades, setSelectedGrades] = useState<CarbonGrade[]>([])
   const [selectedFuels, setSelectedFuels] = useState<string[]>([])
@@ -138,10 +141,10 @@ export function CarListing() {
               <button
                 onClick={() => setMobileFiltersOpen(true)}
                 className="flex items-center gap-2 rounded-lg border border-border px-3 py-2 text-xs font-medium text-muted-foreground transition-colors hover:bg-muted hover:text-foreground lg:hidden"
-                aria-label="Ouvrir les filtres"
+                aria-label={t("filters")}
               >
                 <SlidersHorizontal className="h-3.5 w-3.5" />
-                Filtres
+                {t("filters")}
                 {activeFilterCount > 0 && (
                   <span className="flex h-4 w-4 items-center justify-center rounded-full bg-primary text-[9px] font-bold text-primary-foreground">
                     {activeFilterCount}
@@ -155,16 +158,19 @@ export function CarListing() {
                 </div>
                 <div>
                   <h1 className="text-lg font-black text-card-foreground font-mono tracking-tight leading-tight">
-                    Carbon Sticker
+                    {t("siteName")}
                   </h1>
                   <p className="hidden text-[11px] text-muted-foreground sm:block">
-                    Voitures d{"'"}occasion eco-responsables
+                    {t("tagline")}
                   </p>
                 </div>
               </div>
             </div>
 
             <div className="flex items-center gap-3">
+              {/* Language switcher */}
+              <LanguageSwitcher />
+
               {/* View mode toggle */}
               <div className="hidden items-center gap-1 rounded-lg border border-border p-0.5 md:flex">
                 <button
@@ -174,10 +180,10 @@ export function CarListing() {
                       ? "bg-primary text-primary-foreground"
                       : "text-muted-foreground hover:text-foreground"
                   }`}
-                  aria-label="Affichage par categorie"
+                  aria-label={t("categories")}
                 >
                   <LayoutGrid className="h-3.5 w-3.5" />
-                  Categories
+                  {t("categories")}
                 </button>
                 <button
                   onClick={() => setViewMode("flat")}
@@ -186,14 +192,14 @@ export function CarListing() {
                       ? "bg-primary text-primary-foreground"
                       : "text-muted-foreground hover:text-foreground"
                   }`}
-                  aria-label="Affichage en liste"
+                  aria-label={t("all")}
                 >
                   <List className="h-3.5 w-3.5" />
-                  Tous
+                  {t("all")}
                 </button>
               </div>
               <span className="text-sm font-medium text-muted-foreground">
-                {filteredCars.length} vehicule{filteredCars.length !== 1 ? "s" : ""}
+                {filteredCars.length} {filteredCars.length !== 1 ? t("vehiclesPlural") : t("vehicles")}
               </span>
             </div>
           </div>
@@ -212,11 +218,10 @@ export function CarListing() {
                   <Leaf className="h-8 w-8 text-muted-foreground" />
                 </div>
                 <h3 className="text-lg font-bold text-card-foreground">
-                  Aucun vehicule trouve
+                  {t("noVehicleFound")}
                 </h3>
                 <p className="mt-1 max-w-sm text-sm text-muted-foreground">
-                  Essayez de modifier vos filtres ou votre recherche pour
-                  trouver des vehicules correspondants.
+                  {t("tryDifferentFilters")}
                 </p>
               </div>
             ) : viewMode === "category" ? (
@@ -239,12 +244,11 @@ export function CarListing() {
                             </div>
                             <div>
                               <h2 className="text-lg font-bold text-foreground font-mono">
-                                {categoryConfig.label}
+                                {t(category as keyof typeof import("@/lib/translations").translations.fr)}
                               </h2>
                               <p className="text-xs text-muted-foreground">
-                                {carsInGroup.length} vehicule
-                                {carsInGroup.length !== 1 ? "s" : ""} &middot;
-                                CO2 moyen: {avgCo2} g/km
+                                {carsInGroup.length} {carsInGroup.length !== 1 ? t("vehiclesPlural") : t("vehicles")} &middot;
+                                {t("avgCo2Label")}: {avgCo2} g/km
                               </p>
                             </div>
                           </div>
@@ -305,14 +309,8 @@ export function CarListing() {
         <footer className="mt-auto border-t border-border bg-card">
           <div className="px-4 py-6 md:px-6">
             <div className="flex flex-col items-center justify-between gap-4 text-sm text-muted-foreground md:flex-row">
-              <p>
-                Carbon Sticker - Classement ecologique des vehicules
-                d{"'"}occasion
-              </p>
-              <p className="text-xs">
-                Les emissions CO2 sont basees sur les donnees constructeur
-                (cycle WLTP).
-              </p>
+              <p>{t("footerText")}</p>
+              <p className="text-xs">{t("footerNote")}</p>
             </div>
           </div>
         </footer>
