@@ -197,7 +197,7 @@ export function FilterSidebar({
                       key={grade}
                       onClick={() => onGradeToggle(grade)}
                       className="flex items-center gap-2.5 rounded-lg px-3 py-1.5 transition-all duration-200 hover:bg-muted/50"
-                      aria-label={`Filtrer par etiquette ${grade}`}
+                      aria-label={`${t("filterByLabel")} ${grade}`}
                       aria-pressed={isSelected}
                     >
                       <div
@@ -290,13 +290,13 @@ export function FilterSidebar({
                   value={locationSearch}
                   onChange={(e) => setLocationSearch(e.target.value)}
                   className="w-full rounded-lg border border-input bg-background py-1.5 pl-8 pr-8 text-xs text-foreground placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-primary/30 focus:border-primary transition-colors"
-                  aria-label="Rechercher une localisation"
+                  aria-label={t("searchLocation")}
                 />
                 {locationSearch && (
                   <button
                     onClick={() => setLocationSearch("")}
                     className="absolute right-2 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-foreground"
-                    aria-label="Effacer la recherche"
+                    aria-label={t("clearSearch")}
                   >
                     <X className="h-3 w-3" />
                   </button>
@@ -319,7 +319,7 @@ export function FilterSidebar({
                           ? "bg-primary text-primary-foreground shadow-sm"
                           : "text-muted-foreground hover:bg-muted hover:text-foreground"
                       }`}
-                      aria-label={`Filtrer par ${location}`}
+                      aria-label={`${t("filterByLocation")} ${location}`}
                       aria-pressed={isSelected}
                     >
                       <MapPin className="h-3 w-3 shrink-0" />

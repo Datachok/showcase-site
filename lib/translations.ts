@@ -94,6 +94,31 @@ export const translations = {
     Hybride: "Hybride",
     Essence: "Essence",
     Diesel: "Diesel",
+
+    // Car card extras
+    color: "Couleur",
+    weight: "Poids",
+    history: "Historique",
+    Manuelle: "Manuelle",
+    Automatique: "Automatique",
+    Traction: "Traction",
+    Propulsion: "Propulsion",
+    Integrale: "Integrale",
+
+    // Accessibility
+    filterByLabel: "Filtrer par etiquette",
+    filterByLocation: "Filtrer par",
+    searchLocation: "Rechercher une localisation",
+    clearSearch: "Effacer la recherche",
+
+    // VIN History events
+    eventFirstReg: "Premiere immatriculation",
+    eventFirstRegImport: "Premiere immatriculation (import US)",
+    eventRevision: "Revision constructeur - RAS",
+    eventControlOk: "Controle technique - Favorable",
+    eventControlWarning: "Controle technique - A surveiller",
+    eventBodyRepair: "Reparation carrosserie (choc leger)",
+    eventRecall: "Rappel constructeur effectue",
   },
   en: {
     // Header
@@ -188,6 +213,31 @@ export const translations = {
     Hybride: "Hybrid",
     Essence: "Petrol",
     Diesel: "Diesel",
+
+    // Car card extras
+    color: "Color",
+    weight: "Weight",
+    history: "History",
+    Manuelle: "Manual",
+    Automatique: "Automatic",
+    Traction: "FWD",
+    Propulsion: "RWD",
+    Integrale: "AWD",
+
+    // Accessibility
+    filterByLabel: "Filter by label",
+    filterByLocation: "Filter by",
+    searchLocation: "Search a location",
+    clearSearch: "Clear search",
+
+    // VIN History events
+    eventFirstReg: "First registration",
+    eventFirstRegImport: "First registration (US import)",
+    eventRevision: "Manufacturer service - OK",
+    eventControlOk: "Vehicle inspection - Passed",
+    eventControlWarning: "Vehicle inspection - Monitor",
+    eventBodyRepair: "Body repair (minor impact)",
+    eventRecall: "Manufacturer recall completed",
   },
 } as const
 

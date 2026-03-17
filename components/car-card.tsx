@@ -4,6 +4,7 @@ import { useState } from "react"
 import Image from "next/image"
 import { Car, carbonGradeConfig } from "@/lib/cars-data"
 import { CarbonSticker } from "@/components/carbon-sticker"
+import { useLanguage } from "@/lib/language-context"
 import {
   MapPin,
   Gauge,
@@ -38,8 +39,29 @@ interface CarCardProps {
   priority?: boolean
 }
 
+// Map French events to translation keys
+const eventTranslationMap: Record<string, string> = {
+  "Premiere immatriculation": "eventFirstReg",
+  "Premiere immatriculation (import US)": "eventFirstRegImport",
+  "Revision constructeur - RAS": "eventRevision",
+  "Controle technique - Favorable": "eventControlOk",
+  "Controle technique - A surveiller": "eventControlWarning",
+  "Reparation carrosserie (choc leger)": "eventBodyRepair",
+  "Rappel constructeur effectue": "eventRecall",
+}
+
 export function CarCard({ car, priority = false }: CarCardProps) {
+  const { t } = useLanguage()
   const gradeConfig = carbonGradeConfig[car.carbonGrade]
+  
+  // Helper to translate VIN history events
+  const translateEvent = (event: string) => {
+    const key = eventTranslationMap[event]
+    if (key) {
+      return t(key as keyof typeof import("@/lib/translations").translations.fr)
+    }
+    return event
+  }
   const [expanded, setExpanded] = useState(false)
   const [vinCopied, setVinCopied] = useState(false)
   const [showHistory, setShowHistory] = useState(false)
@@ -122,13 +144,13 @@ export function CarCard({ car, priority = false }: CarCardProps) {
             }}
           >
             {car.fuel === "Electrique" && <Zap className="h-3 w-3" />}
-            {car.fuel}
+            {t(car.fuel as keyof typeof import("@/lib/translations").translations.fr)}
           </span>
         </div>
         {/* Category chip */}
         <div className="absolute top-3 left-3">
           <span className="inline-flex items-center rounded-full bg-card/90 px-2.5 py-1 text-xs font-semibold text-card-foreground backdrop-blur-md">
-            {car.category}
+            {t(car.category as keyof typeof import("@/lib/translations").translations.fr)}
           </span>
         </div>
       </div>
@@ -156,11 +178,11 @@ export function CarCard({ car, priority = false }: CarCardProps) {
           </div>
           <div className="flex items-center gap-1.5">
             <Fuel className="h-3.5 w-3.5 shrink-0" />
-            <span>{car.fuel}</span>
+            <span>{t(car.fuel as keyof typeof import("@/lib/translations").translations.fr)}</span>
           </div>
           <div className="flex items-center gap-1.5">
             <Settings2 className="h-3.5 w-3.5 shrink-0" />
-            <span>{car.transmission}</span>
+            <span>{t(car.transmission as keyof typeof import("@/lib/translations").translations.fr)}</span>
           </div>
           <div className="flex items-center gap-1.5">
             <Zap className="h-3.5 w-3.5 shrink-0" />
@@ -177,7 +199,7 @@ export function CarCard({ car, priority = false }: CarCardProps) {
           <ChevronDown
             className={`h-3.5 w-3.5 transition-transform duration-200 ${expanded ? "rotate-180" : ""}`}
           />
-          {expanded ? "Masquer les details" : "Voir toutes les caracteristiques"}
+          {expanded ? t("hideDetails") : t("seeAllSpecs")}
         </button>
 
         {expanded && (
@@ -192,15 +214,15 @@ export function CarCard({ car, priority = false }: CarCardProps) {
             </div>
             <div className="flex items-center gap-1.5">
               <DoorOpen className="h-3 w-3 shrink-0 text-primary/60" />
-              <span className="text-foreground font-medium">{car.doors} portes</span>
+              <span className="text-foreground font-medium">{car.doors} {t("doors")}</span>
             </div>
             <div className="flex items-center gap-1.5">
               <Users className="h-3 w-3 shrink-0 text-primary/60" />
-              <span className="text-foreground font-medium">{car.seats} places</span>
+              <span className="text-foreground font-medium">{car.seats} {t("seats")}</span>
             </div>
             <div className="flex items-center gap-1.5">
               <Package className="h-3 w-3 shrink-0 text-primary/60" />
-              <span className="text-foreground font-medium">{car.trunkVolume} L coffre</span>
+              <span className="text-foreground font-medium">{car.trunkVolume} {t("trunk")}</span>
             </div>
             <div className="flex items-center gap-1.5">
               <Weight className="h-3 w-3 shrink-0 text-primary/60" />
@@ -212,13 +234,13 @@ export function CarCard({ car, priority = false }: CarCardProps) {
             </div>
             <div className="flex items-center gap-1.5">
               <Settings2 className="h-3 w-3 shrink-0 text-primary/60" />
-              <span className="text-foreground font-medium">{car.drivetrain}</span>
+              <span className="text-foreground font-medium">{t(car.drivetrain as keyof typeof import("@/lib/translations").translations.fr)}</span>
             </div>
             {car.autonomy > 0 && (
               <div className="col-span-2 flex items-center gap-1.5 border-t border-border pt-2 mt-1">
                 <Battery className="h-3 w-3 shrink-0 text-primary" />
                 <span className="text-foreground font-medium">
-                  Autonomie: {car.autonomy} km
+                  {t("autonomy")}: {car.autonomy} km
                 </span>
               </div>
             )}
@@ -228,7 +250,7 @@ export function CarCard({ car, priority = false }: CarCardProps) {
               <div className="flex items-center gap-1.5">
                 <FileSearch className="h-3 w-3 shrink-0 text-primary" />
                 <span className="text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">
-                  N. Identification (VIN)
+                  {t("vinNumber")}
                 </span>
               </div>
               <div className="flex items-center gap-2">
@@ -238,8 +260,8 @@ export function CarCard({ car, priority = false }: CarCardProps) {
                 <button
                   onClick={copyVin}
                   className="flex h-7 w-7 shrink-0 items-center justify-center rounded-md bg-foreground/5 text-muted-foreground transition-colors hover:bg-primary/10 hover:text-primary"
-                  title="Copier le VIN"
-                  aria-label="Copier le numero VIN"
+                  title={t("copyVin")}
+                  aria-label={t("copyVin")}
                 >
                   {vinCopied ? (
                     <Check className="h-3.5 w-3.5 text-primary" />
@@ -253,7 +275,7 @@ export function CarCard({ car, priority = false }: CarCardProps) {
                 className="inline-flex items-center gap-1.5 text-[11px] font-semibold text-primary transition-colors hover:text-primary/80"
               >
                 <History className="h-3 w-3" />
-                {showHistory ? "Masquer l'historique" : "Consulter l'historique du vehicule"}
+                {showHistory ? t("hideHistory") : t("viewHistory")}
               </button>
 
               {/* Inline VIN History Timeline */}
@@ -261,11 +283,11 @@ export function CarCard({ car, priority = false }: CarCardProps) {
                 <div className="col-span-2 mt-1 flex flex-col gap-0 animate-in fade-in-0 slide-in-from-top-2 duration-200">
                   <div className="mb-2 flex items-center justify-between">
                     <span className="text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">
-                      Historique ({car.vinHistory.length} evenements)
+                      {t("history")} ({car.vinHistory.length} {t("events")})
                     </span>
                     <span className="inline-flex items-center gap-1 rounded-full bg-primary/10 px-2 py-0.5 text-[10px] font-bold text-primary">
                       <CircleCheckBig className="h-2.5 w-2.5" />
-                      Verifie
+                      {t("verified")}
                     </span>
                   </div>
                   <div className="relative pl-4">
@@ -314,7 +336,7 @@ export function CarCard({ car, priority = false }: CarCardProps) {
                                   : "var(--muted-foreground)",
                             }}
                           >
-                            {entry.event}
+                            {translateEvent(entry.event)}
                           </p>
                           <span className="text-[10px] text-muted-foreground/70">
                             {entry.location}
@@ -336,7 +358,7 @@ export function CarCard({ car, priority = false }: CarCardProps) {
             className="flex w-full items-center justify-center gap-2 rounded-lg bg-primary px-4 py-2.5 text-sm font-bold text-primary-foreground transition-all hover:bg-primary/90 active:scale-[0.98]"
           >
             <MessageSquare className="h-4 w-4" />
-            Negocier le prix
+            {t("negotiate")}
           </button>
         ) : (
           <div className="flex flex-col gap-3 rounded-lg border border-primary/20 bg-primary/5 p-3 animate-in fade-in-0 slide-in-from-top-2 duration-200">
@@ -345,21 +367,21 @@ export function CarCard({ car, priority = false }: CarCardProps) {
                 <div className="flex h-10 w-10 items-center justify-center rounded-full bg-primary/10">
                   <Check className="h-5 w-5 text-primary" />
                 </div>
-                <p className="text-sm font-bold text-foreground">Offre envoyee</p>
+                <p className="text-sm font-bold text-foreground">{t("offerSent")}</p>
                 <p className="text-xs text-muted-foreground">
-                  Vous recevrez une reponse sous 24h.
+                  {t("responseIn24h")}
                 </p>
               </div>
             ) : (
               <>
                 <div className="flex items-center justify-between">
                   <span className="text-xs font-bold text-foreground">
-                    Faire une offre
+                    {t("makeOffer")}
                   </span>
                   <button
                     onClick={() => setShowNegotiate(false)}
                     className="flex h-6 w-6 items-center justify-center rounded-md text-muted-foreground transition-colors hover:bg-muted hover:text-foreground"
-                    aria-label="Fermer"
+                    aria-label={t("close")}
                   >
                     <X className="h-3.5 w-3.5" />
                   </button>
@@ -368,14 +390,14 @@ export function CarCard({ car, priority = false }: CarCardProps) {
                 {/* Price context */}
                 <div className="flex items-center justify-between rounded-md bg-card px-3 py-2 text-xs">
                   <div className="flex flex-col">
-                    <span className="text-muted-foreground">Prix affiche</span>
+                    <span className="text-muted-foreground">{t("listedPrice")}</span>
                     <span className="font-bold text-foreground">
                       {car.price.toLocaleString("fr-FR")} {"\u20AC"}
                     </span>
                   </div>
                   <ArrowDown className="h-3.5 w-3.5 text-primary" />
                   <div className="flex flex-col items-end">
-                    <span className="text-muted-foreground">Prix suggere</span>
+                    <span className="text-muted-foreground">{t("suggestedPrice")}</span>
                     <span className="font-bold text-primary">
                       {suggestedPrice.toLocaleString("fr-FR")} {"\u20AC"}
                     </span>
@@ -384,7 +406,7 @@ export function CarCard({ car, priority = false }: CarCardProps) {
 
                 {/* Price input */}
                 <div>
-                  <label htmlFor={`offer-price-${car.id}`} className="sr-only">Votre offre</label>
+                  <label htmlFor={`offer-price-${car.id}`} className="sr-only">{t("yourOffer")}</label>
                   <div className="flex items-center gap-2">
                     <div className="relative flex-1">
                       <input
@@ -404,12 +426,12 @@ export function CarCard({ car, priority = false }: CarCardProps) {
                   </div>
                   {offerPrice && Number(offerPrice) < maxDiscount && (
                     <p className="mt-1 text-[10px] text-destructive">
-                      Offre minimum: {maxDiscount.toLocaleString("fr-FR")} {"\u20AC"} (-15%)
+                      {t("minOffer")}: {maxDiscount.toLocaleString("fr-FR")} {"\u20AC"} (-15%)
                     </p>
                   )}
                   {offerPrice && Number(offerPrice) >= maxDiscount && Number(offerPrice) < car.price && (
                     <p className="mt-1 text-[10px] text-primary">
-                      Economie: {(car.price - Number(offerPrice)).toLocaleString("fr-FR")} {"\u20AC"}
+                      {t("savings")}: {(car.price - Number(offerPrice)).toLocaleString("fr-FR")} {"\u20AC"}
                       ({" "}
                       {Math.round(((car.price - Number(offerPrice)) / car.price) * 100)}%)
                     </p>
@@ -419,22 +441,22 @@ export function CarCard({ car, priority = false }: CarCardProps) {
                 {/* Contact fields */}
                 <div className="grid grid-cols-2 gap-2">
                   <div>
-                    <label htmlFor={`offer-name-${car.id}`} className="sr-only">Nom</label>
+                    <label htmlFor={`offer-name-${car.id}`} className="sr-only">{t("yourName")}</label>
                     <input
                       id={`offer-name-${car.id}`}
                       type="text"
-                      placeholder="Votre nom"
+                      placeholder={t("yourName")}
                       value={offerName}
                       onChange={(e) => setOfferName(e.target.value)}
                       className="w-full rounded-md border border-input bg-card px-3 py-2 text-xs text-foreground placeholder:text-muted-foreground/50 focus:border-primary focus:outline-none focus:ring-1 focus:ring-primary"
                     />
                   </div>
                   <div>
-                    <label htmlFor={`offer-email-${car.id}`} className="sr-only">Email</label>
+                    <label htmlFor={`offer-email-${car.id}`} className="sr-only">{t("email")}</label>
                     <input
                       id={`offer-email-${car.id}`}
                       type="email"
-                      placeholder="Email"
+                      placeholder={t("email")}
                       value={offerEmail}
                       onChange={(e) => setOfferEmail(e.target.value)}
                       className="w-full rounded-md border border-input bg-card px-3 py-2 text-xs text-foreground placeholder:text-muted-foreground/50 focus:border-primary focus:outline-none focus:ring-1 focus:ring-primary"
@@ -444,10 +466,10 @@ export function CarCard({ car, priority = false }: CarCardProps) {
 
                 {/* Optional message */}
                 <div>
-                  <label htmlFor={`offer-msg-${car.id}`} className="sr-only">Message</label>
+                  <label htmlFor={`offer-msg-${car.id}`} className="sr-only">{t("messageOptional")}</label>
                   <textarea
                     id={`offer-msg-${car.id}`}
-                    placeholder="Message (optionnel)..."
+                    placeholder={t("messageOptional")}
                     value={offerMessage}
                     onChange={(e) => setOfferMessage(e.target.value)}
                     rows={2}
@@ -467,7 +489,7 @@ export function CarCard({ car, priority = false }: CarCardProps) {
                   className="flex w-full items-center justify-center gap-2 rounded-lg bg-primary px-4 py-2.5 text-sm font-bold text-primary-foreground transition-all hover:bg-primary/90 disabled:cursor-not-allowed disabled:opacity-50"
                 >
                   <Send className="h-3.5 w-3.5" />
-                  Envoyer mon offre
+                  {t("sendOffer")}
                 </button>
               </>
             )}
@@ -481,7 +503,7 @@ export function CarCard({ car, priority = false }: CarCardProps) {
             className="flex w-full items-center justify-center gap-2 rounded-lg border-2 border-primary bg-primary/5 px-4 py-2.5 text-sm font-bold text-primary transition-all hover:bg-primary hover:text-primary-foreground active:scale-[0.98]"
           >
             <ShoppingCart className="h-4 w-4" />
-            Acheter ce vehicule
+            {t("buyVehicle")}
           </button>
         ) : (
           <div className="flex flex-col gap-3 rounded-lg border border-primary/20 bg-primary/5 p-3 animate-in fade-in-0 slide-in-from-top-2 duration-200">
@@ -490,9 +512,9 @@ export function CarCard({ car, priority = false }: CarCardProps) {
                 <div className="flex h-10 w-10 items-center justify-center rounded-full bg-primary/10">
                   <Check className="h-5 w-5 text-primary" />
                 </div>
-                <p className="text-sm font-bold text-foreground">Demande envoyee</p>
+                <p className="text-sm font-bold text-foreground">{t("requestSent")}</p>
                 <p className="text-xs text-muted-foreground">
-                  Un conseiller vous contactera sous 2h.
+                  {t("advisorContact")}
                 </p>
               </div>
             ) : (
@@ -500,7 +522,7 @@ export function CarCard({ car, priority = false }: CarCardProps) {
                 <div className="flex items-center justify-between">
                   <div className="flex flex-col">
                     <span className="text-xs font-bold text-foreground">
-                      Acheter ce vehicule
+                      {t("buyVehicle")}
                     </span>
                     <span className="text-[10px] text-muted-foreground">
                       {car.brand} {car.model} - {car.price.toLocaleString("fr-FR")} {"\u20AC"}
@@ -509,7 +531,7 @@ export function CarCard({ car, priority = false }: CarCardProps) {
                   <button
                     onClick={() => setShowBuy(false)}
                     className="flex h-6 w-6 items-center justify-center rounded-md text-muted-foreground transition-colors hover:bg-muted hover:text-foreground"
-                    aria-label="Fermer"
+                    aria-label={t("close")}
                   >
                     <X className="h-3.5 w-3.5" />
                   </button>
@@ -517,33 +539,33 @@ export function CarCard({ car, priority = false }: CarCardProps) {
 
                 <div className="flex flex-col gap-2">
                   <div>
-                    <label htmlFor={`buy-name-${car.id}`} className="sr-only">Nom complet</label>
+                    <label htmlFor={`buy-name-${car.id}`} className="sr-only">{t("fullName")}</label>
                     <input
                       id={`buy-name-${car.id}`}
                       type="text"
-                      placeholder="Nom complet"
+                      placeholder={t("fullName")}
                       value={buyName}
                       onChange={(e) => setBuyName(e.target.value)}
                       className="w-full rounded-md border border-input bg-card px-3 py-2 text-xs text-foreground placeholder:text-muted-foreground/50 focus:border-primary focus:outline-none focus:ring-1 focus:ring-primary"
                     />
                   </div>
                   <div>
-                    <label htmlFor={`buy-email-${car.id}`} className="sr-only">Email</label>
+                    <label htmlFor={`buy-email-${car.id}`} className="sr-only">{t("email")}</label>
                     <input
                       id={`buy-email-${car.id}`}
                       type="email"
-                      placeholder="Email"
+                      placeholder={t("email")}
                       value={buyEmail}
                       onChange={(e) => setBuyEmail(e.target.value)}
                       className="w-full rounded-md border border-input bg-card px-3 py-2 text-xs text-foreground placeholder:text-muted-foreground/50 focus:border-primary focus:outline-none focus:ring-1 focus:ring-primary"
                     />
                   </div>
                   <div>
-                    <label htmlFor={`buy-phone-${car.id}`} className="sr-only">Telephone</label>
+                    <label htmlFor={`buy-phone-${car.id}`} className="sr-only">{t("phone")}</label>
                     <input
                       id={`buy-phone-${car.id}`}
                       type="tel"
-                      placeholder="Telephone"
+                      placeholder={t("phone")}
                       value={buyPhone}
                       onChange={(e) => setBuyPhone(e.target.value)}
                       className="w-full rounded-md border border-input bg-card px-3 py-2 text-xs text-foreground placeholder:text-muted-foreground/50 focus:border-primary focus:outline-none focus:ring-1 focus:ring-primary"
@@ -557,11 +579,11 @@ export function CarCard({ car, priority = false }: CarCardProps) {
                   className="flex w-full items-center justify-center gap-2 rounded-lg bg-primary px-4 py-2.5 text-sm font-bold text-primary-foreground transition-all hover:bg-primary/90 disabled:cursor-not-allowed disabled:opacity-50"
                 >
                   <ShoppingCart className="h-3.5 w-3.5" />
-                  Confirmer l{"'"}achat
+                  {t("confirmPurchase")}
                 </button>
 
                 <p className="text-center text-[10px] text-muted-foreground">
-                  En confirmant, un conseiller vous contactera pour finaliser la transaction.
+                  {t("purchaseConfirmNote")}
                 </p>
               </>
             )}
