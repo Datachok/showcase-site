@@ -1,34 +1,30 @@
-import type { Metadata } from 'next';
-import { DM_Sans, DM_Serif_Display } from 'next/font/google';
-import './globals.css';
+import type { Metadata } from 'next'
+import { Inter, Space_Grotesk } from 'next/font/google'
+import { Analytics } from '@vercel/analytics/next'
+import { LanguageProvider } from '@/lib/language-context'
+import './globals.css'
 
-const dmSans = DM_Sans({
-  subsets: ['latin'],
-  variable: '--font-dm-sans',
-  weight: ['300', '400', '500', '700'],
-  display: 'swap',
-});
-
-const dmSerif = DM_Serif_Display({
-  subsets: ['latin'],
-  variable: '--font-dm-serif',
-  weight: '400',
-  display: 'swap',
-});
+const inter = Inter({ subsets: ["latin"], variable: "--font-inter" });
+const spaceGrotesk = Space_Grotesk({ subsets: ["latin"], variable: "--font-space-grotesk" });
 
 export const metadata: Metadata = {
-  title: 'Datachoke Studios — Data Engineering, Artfully Crafted',
-  description: 'Datachoke Studios — We engineer your data layer by layer, like an artichoke. Data Engineering, Analytics & Cloud Infrastructure.',
-};
+  title: 'Carbon Sticker - Voitures d\'occasion eco-responsables',
+  description: 'Trouvez votre voiture d\'occasion classee par impact environnemental. Etiquette carbone pour chaque vehicule.',
+}
 
 export default function RootLayout({
   children,
 }: Readonly<{
-  children: React.ReactNode;
+  children: React.ReactNode
 }>) {
   return (
-    <html lang="en" className={`${dmSans.variable} ${dmSerif.variable}`} suppressHydrationWarning>
-      <body>{children}</body>
+    <html lang="fr">
+      <body className={`${inter.variable} ${spaceGrotesk.variable} font-sans antialiased`}>
+        <LanguageProvider>
+          {children}
+        </LanguageProvider>
+        <Analytics />
+      </body>
     </html>
-  );
+  )
 }
